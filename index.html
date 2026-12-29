@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAWAK</title>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;600;700&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07101f;--card:#0e1a30;--ink:#f4ecd8;--soft:#a9a48f;--gold:#d4af6a;--line:#d4af6a55;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{font-family:Tajawal,Tahoma,sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 0,#172a4d,var(--bg) 60%) fixed var(--bg);min-height:100vh;padding:22px 16px}
+main{max-width:520px;margin:auto}
+form{display:flex;gap:8px}
+input,button{font:inherit;border:1px solid var(--line);border-radius:4px;padding:11px 16px;background:transparent;color:var(--ink)}
+input{flex:1;min-width:0;background:var(--card)}
+button{cursor:pointer}
+button:hover{border-color:var(--gold)}
+#go{background:linear-gradient(135deg,#f1d9a0,#b98d42);color:#07101f;font-weight:700}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#results button{display:block;width:100%;text-align:start;margin-top:6px}
+#msg{margin:10px 0;min-height:1.5em;color:var(--soft)}
+.now{position:relative;text-align:center;padding:30px 20px;border:1px solid var(--gold);border-radius:220px 220px 6px 6px;outline:1px solid var(--line);outline-offset:6px;background:linear-gradient(var(--sky1),var(--sky2))}
+.orb{width:66px;height:66px;margin:6px auto 18px;border-radius:50%;background:linear-gradient(135deg,#ffedb8,#c4953f);box-shadow:0 0 40px #d4af6a88}
+.night .orb{background:transparent;box-shadow:inset -18px 10px 0 #ecd8a6}
+.cloudy .orb{width:96px;height:34px;margin-top:30px;border-radius:99px;background:#cfd6e4;box-shadow:-14px -15px 0 -2px #cfd6e4}
+h1{font-family:'El Messiri',Tajawal,serif;font-size:1.8rem;font-weight:600;color:var(--gold)}
+.temp{font-family:'El Messiri',Tajawal,serif;font-size:7rem;line-height:1.3}
+.now p{margin-top:6px}
+section{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:14px 18px;margin-top:20px}
+.hours{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;text-align:center;line-height:2}
+.hours div{padding:6px 10px;border:1px solid transparent;border-radius:99px}
+.hours div:first-child{border-color:var(--gold);color:var(--gold)}
+.day{display:grid;grid-template-columns:5.5em 4.5em 2.5em 1fr 2.5em;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.day:last-child{border:0}
+.day small{color:var(--soft)}
+.bar{position:relative;height:3px;background:#ffffff14;direction:ltr}
+.bar i{position:absolute;top:0;bottom:0;min-width:8px;background:linear-gradient(90deg,#8a6a2f,#f6e2ae)}
+footer{font-size:.85rem;color:var(--gold);text-align:center;margin-top:22px}
+h2{font-family:'El Messiri',Tajawal,serif;font-size:1.3rem;color:var(--gold);margin-bottom:8px}
+.wear{padding-inline-start:20px;line-height:1.9}
+.wear li::marker{color:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+table{width:100%;margin-top:12px;border-collapse:collapse;text-align:center}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
+header{font-family:'El Messiri',serif;font-size:2rem;font-weight:700;letter-spacing:.12em;text-align:center;color:var(--gold);margin-bottom:14px}
+select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<main>
+<header dir="ltr">JAWAK</header>
+<select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="fa">فارسی</option></select>
+<form id="f">
+<input id="q" placeholder="اكتب اسم مدينة" aria-label="اسم المدينة" required>
+<button id="go">ابحث</button>
+<button type="button" id="me">موقعي</button>
+</form>
+<div id="results"></div>
+<p id="msg" role="status"></p>
+<div id="out"></div>
+<section>
+<h2 id="cmpTitle"></h2>
+<form id="cmp"><input id="q2" required><button id="cmpGo"></button></form>
+<div id="cmpOut" role="status"></div>
+</section>
+<footer><p id="rights"></p></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const T={
+ar:{title:'JAWAK',ph:'اكتب اسم مدينة',city:'اسم المدينة',go:'ابحث',me:'موقعي',other:'English',
+w:['صافي','غائم جزئياً','غائم','ضباب','مطر','ثلج','زخات مطر','زخات ثلج','عاصفة رعدية'],
+loading:'عم نجيب الطقس…',failW:'ما قدرنا نجيب الطقس. تأكد من الإنترنت وجرّب مرة تانية.',searching:'عم ندور…',none:'ما لقينا هاي المدينة. جرّب تكتب اسمها بالإنجليزي.',pick:'اختار المدينة:',failS:'البحث ما اشتغل. تأكد من الإنترنت وجرّب مرة تانية.',noGeo:'متصفحك ما بيدعم تحديد الموقع. ابحث باسم المدينة.',locating:'عم نحدد موقعك…',failG:'ما قدرنا نحدد موقعك. ابحث باسم المدينة.',
+feels:'الإحساس',hum:'الرطوبة',wind:'الرياح',kmh:'كم/س',rain:'مطر',here:'موقعك الحالي',amman:'عمّان',comma:'، ',wearTitle:'اللبس المناسب',wear:['معطف تقيل وطبقات دافية، مع طاقية وقفازات','معطف أو جاكيت شتوي مع كنزة','جاكيت خفيف أو هودي','قميص بكم طويل أو بلوزة خفيفة','تيشيرت وملابس خفيفة','ملابس قطنية واسعة وفاتحة، واشرب مي كتير','خد معك شمسية أو جاكيت ضد المطر','بوت ضد المي وجرابين دافيين','طبقة خارجية تصد الهوا','نظارة شمسية وواقي شمس'],locale:'ar-JO'},
+en:{title:'JAWAK',ph:'Type a city name',city:'City name',go:'Search',me:'My location',other:'العربية',
+w:['Clear','Partly cloudy','Cloudy','Fog','Rain','Snow','Rain showers','Snow showers','Thunderstorm'],
+loading:'Getting the weather…',failW:'Couldn’t get the weather. Check your internet and try again.',searching:'Searching…',none:'No city found. Check the spelling and try again.',pick:'Choose a city:',failS:'Search failed. Check your internet and try again.',noGeo:'Your browser can’t find your location. Search by city name.',locating:'Finding your location…',failG:'Couldn’t find your location. Search by city name.',
+feels:'Feels like',hum:'Humidity',wind:'Wind',kmh:'km/h',rain:'Rain',here:'Your location',amman:'Amman',comma:', ',wearTitle:'What to wear',wear:['Heavy coat, warm layers, hat and gloves','Winter coat or jacket with a sweater','Light jacket or hoodie','Long sleeves or a light top','T-shirt and light clothes','Loose, light-coloured cotton, and drink plenty of water','Take an umbrella or rain jacket','Waterproof boots and warm socks','A windproof outer layer','Sunglasses and sunscreen'],locale:'en-GB'}
+};
+let lang='ar';
+try{lang=localStorage.getItem('lang')||'ar';}catch(e){}
+const tr=()=>T[lang];
+const OWNER='Awsjumah'; // اكتب اسمك بين علامتي التنصيص
+let msgKey='';
+const say=k=>{msgKey=k;$('msg').textContent=k?tr()[k]:'';};
+let latest=0;
+let last={lat:31.95,lon:35.93,key:'amman'};
+function info(c){
+const i=c===0?0:c<=2?1:c===3?2:c<=48?3:c<=67?4:c<=77?5:c<=82?6:c<=86?7:8;
+return[['☀️','🌤️','☁️','🌫️','🌧️','❄️','🌦️','🌨️','⛈️'][i],tr().w[i]];
+}
+const X={
+ar:{alerts:'التنبيهات',none:'ما في تنبيهات مهمة حسب التوقعات.',rain:'احتمال أمطار خلال 24 ساعة',up:'ارتفاع الحرارة بكرا',down:'انخفاض الحرارة بكرا',wind:'تحذير: هبات رياح قوية اليوم',details:'تفاصيل اليوم',rise:'الشروق',set:'الغروب',uv:'أعلى مؤشر فوق بنفسجي',levels:['منخفض','متوسط','عالي','عالي جداً','شديد'],hum:'معدل الرطوبة (24 ساعة)',umb:'هل بتحتاج مظلة؟',yes:'نعم',no:'لا',snow:'الثلوج المتوقعة (7 أيام)',noSnow:'ما في ثلوج متوقعة',cm:'سم',act:'الأنشطة (حسب الطقس فقط)',walk:'المشي',travel:'السفر',good:'مناسب',care:'انتبه',bad:'غير مناسب حالياً',cmp:'قارن مع مدينة ثانية',cmpGo:'قارن',temp:'الحرارة',h:'الرطوبة',w:'الرياح كم/س',state:'الحالة'},
+en:{alerts:'Alerts',none:'No notable alerts in the forecast.',rain:'Chance of rain in the next 24 hours',up:'Warmer tomorrow by',down:'Colder tomorrow by',wind:'Warning: strong wind gusts today',details:'Today’s details',rise:'Sunrise',set:'Sunset',uv:'Max UV index',levels:['Low','Moderate','High','Very high','Extreme'],hum:'Average humidity (24 h)',umb:'Do you need an umbrella?',yes:'Yes',no:'No',snow:'Expected snow (7 days)',noSnow:'No snow expected',cm:'cm',act:'Activities (weather only)',walk:'Walking',travel:'Travel',good:'Good',care:'Take care',bad:'Not a good time',cmp:'Compare with another city',cmpGo:'Compare',temp:'Temperature',h:'Humidity',w:'Wind km/h',state:'Conditions'}
+};
+T.fr={...T.en,...{"ph": "Nom d’une ville", "city": "Nom de la ville", "go": "Chercher", "me": "Ma position", "loading": "Chargement de la météo…", "failW": "Impossible de charger la météo. Vérifiez votre connexion.", "searching": "Recherche…", "none": "Aucune ville trouvée. Vérifiez l’orthographe.", "pick": "Choisissez une ville :", "failS": "La recherche a échoué. Vérifiez votre connexion.", "noGeo": "Votre navigateur ne permet pas la localisation.", "locating": "Localisation…", "failG": "Position introuvable. Cherchez par nom de ville.", "feels": "Ressenti", "hum": "Humidité", "wind": "Vent", "kmh": "km/h", "rain": "Pluie", "here": "Votre position", "amman": "Amman", "wearTitle": "Comment s’habiller", "locale": "fr-FR", "w": ["Dégagé", "Partiellement nuageux", "Nuageux", "Brouillard", "Pluie", "Neige", "Averses", "Averses de neige", "Orage"], "wear": ["Manteau épais, bonnet et gants", "Manteau d’hiver et pull", "Veste légère ou sweat", "Manches longues", "T-shirt et vêtements légers", "Coton ample et clair, buvez beaucoup d’eau", "Prenez un parapluie", "Bottes imperméables et chaussettes chaudes", "Coupe-vent", "Lunettes de soleil et crème solaire"], "comma": ", "}};
+X.fr={"alerts": "Alertes", "none": "Aucune alerte notable.", "rain": "Risque de pluie sous 24 h", "up": "Plus chaud demain de", "down": "Plus froid demain de", "wind": "Attention : fortes rafales aujourd’hui", "details": "Détails du jour", "rise": "Lever du soleil", "set": "Coucher du soleil", "uv": "Indice UV max", "hum": "Humidité moyenne (24 h)", "umb": "Faut-il un parapluie ?", "yes": "Oui", "no": "Non", "snow": "Neige prévue (7 jours)", "noSnow": "Pas de neige prévue", "cm": "cm", "act": "Activités (selon la météo)", "walk": "Marche", "travel": "Voyage", "good": "Favorable", "care": "Prudence", "bad": "Déconseillé", "cmp": "Comparer avec une autre ville", "cmpGo": "Comparer", "temp": "Température", "h": "Humidité", "w": "Vent km/h", "state": "Conditions", "levels": ["Faible", "Modéré", "Élevé", "Très élevé", "Extrême"]};
+T.es={...T.en,...{"ph": "Escribe una ciudad", "city": "Nombre de la ciudad", "go": "Buscar", "me": "Mi ubicación", "loading": "Cargando el tiempo…", "failW": "No se pudo cargar el tiempo. Revisa tu conexión.", "searching": "Buscando…", "none": "No se encontró la ciudad. Revisa la ortografía.", "pick": "Elige una ciudad:", "failS": "La búsqueda falló. Revisa tu conexión.", "noGeo": "Tu navegador no permite ubicarte.", "locating": "Buscando tu ubicación…", "failG": "No se pudo hallar tu ubicación. Busca por ciudad.", "feels": "Sensación", "hum": "Humedad", "wind": "Viento", "kmh": "km/h", "rain": "Lluvia", "here": "Tu ubicación", "amman": "Amán", "wearTitle": "Qué ponerte", "locale": "es-ES", "w": ["Despejado", "Parcialmente nublado", "Nublado", "Niebla", "Lluvia", "Nieve", "Chubascos", "Chubascos de nieve", "Tormenta"], "wear": ["Abrigo grueso, gorro y guantes", "Abrigo de invierno y suéter", "Chaqueta ligera o sudadera", "Manga larga", "Camiseta y ropa ligera", "Algodón holgado y claro, bebe mucha agua", "Lleva paraguas", "Botas impermeables y calcetines abrigados", "Cortavientos", "Gafas de sol y protector solar"], "comma": ", "}};
+X.es={"alerts": "Alertas", "none": "Sin alertas destacadas.", "rain": "Probabilidad de lluvia en 24 h", "up": "Mañana subirá", "down": "Mañana bajará", "wind": "Aviso: fuertes rachas de viento hoy", "details": "Detalles de hoy", "rise": "Amanecer", "set": "Atardecer", "uv": "Índice UV máximo", "hum": "Humedad media (24 h)", "umb": "¿Necesitas paraguas?", "yes": "Sí", "no": "No", "snow": "Nieve prevista (7 días)", "noSnow": "No se espera nieve", "cm": "cm", "act": "Actividades (según el tiempo)", "walk": "Caminar", "travel": "Viajar", "good": "Bien", "care": "Precaución", "bad": "No recomendable", "cmp": "Comparar con otra ciudad", "cmpGo": "Comparar", "temp": "Temperatura", "h": "Humedad", "w": "Viento km/h", "state": "Estado", "levels": ["Bajo", "Moderado", "Alto", "Muy alto", "Extremo"]};
+T.de={...T.en,...{"ph": "Stadt eingeben", "city": "Name der Stadt", "go": "Suchen", "me": "Mein Standort", "loading": "Wetter wird geladen…", "failW": "Wetter nicht verfügbar. Prüfe deine Verbindung.", "searching": "Suche…", "none": "Keine Stadt gefunden. Prüfe die Schreibweise.", "pick": "Stadt wählen:", "failS": "Suche fehlgeschlagen. Prüfe deine Verbindung.", "noGeo": "Dein Browser unterstützt keine Ortung.", "locating": "Standort wird gesucht…", "failG": "Standort nicht gefunden. Suche nach Stadtname.", "feels": "Gefühlt", "hum": "Luftfeuchte", "wind": "Wind", "kmh": "km/h", "rain": "Regen", "here": "Dein Standort", "amman": "Amman", "wearTitle": "Was anziehen", "locale": "de-DE", "w": ["Klar", "Teils bewölkt", "Bewölkt", "Nebel", "Regen", "Schnee", "Regenschauer", "Schneeschauer", "Gewitter"], "wear": ["Dicker Mantel, Mütze und Handschuhe", "Wintermantel und Pullover", "Leichte Jacke oder Hoodie", "Langärmliges Oberteil", "T-Shirt und leichte Kleidung", "Weite, helle Baumwolle, viel trinken", "Regenschirm mitnehmen", "Wasserfeste Stiefel und warme Socken", "Winddichte Jacke", "Sonnenbrille und Sonnencreme"], "comma": ", "}};
+X.de={"alerts": "Warnhinweise", "none": "Keine besonderen Hinweise.", "rain": "Regenrisiko in 24 Std.", "up": "Morgen wärmer um", "down": "Morgen kälter um", "wind": "Achtung: heute starke Böen", "details": "Details für heute", "rise": "Sonnenaufgang", "set": "Sonnenuntergang", "uv": "Höchster UV-Index", "hum": "Mittlere Luftfeuchte (24 Std.)", "umb": "Regenschirm nötig?", "yes": "Ja", "no": "Nein", "snow": "Erwarteter Schnee (7 Tage)", "noSnow": "Kein Schnee erwartet", "cm": "cm", "act": "Aktivitäten (nur nach Wetter)", "walk": "Spazieren", "travel": "Reisen", "good": "Gut", "care": "Vorsicht", "bad": "Nicht ratsam", "cmp": "Mit anderer Stadt vergleichen", "cmpGo": "Vergleichen", "temp": "Temperatur", "h": "Luftfeuchte", "w": "Wind km/h", "state": "Wetterlage", "levels": ["Niedrig", "Mäßig", "Hoch", "Sehr hoch", "Extrem"]};
+T.tr={...T.en,...{"ph": "Şehir adı yazın", "city": "Şehir adı", "go": "Ara", "me": "Konumum", "loading": "Hava durumu yükleniyor…", "failW": "Hava durumu alınamadı. İnternetinizi kontrol edin.", "searching": "Aranıyor…", "none": "Şehir bulunamadı. Yazımı kontrol edin.", "pick": "Bir şehir seçin:", "failS": "Arama başarısız. İnternetinizi kontrol edin.", "noGeo": "Tarayıcınız konum desteklemiyor.", "locating": "Konum bulunuyor…", "failG": "Konum bulunamadı. Şehir adıyla arayın.", "feels": "Hissedilen", "hum": "Nem", "wind": "Rüzgâr", "kmh": "km/sa", "rain": "Yağmur", "here": "Konumunuz", "amman": "Amman", "wearTitle": "Ne giymeli", "locale": "tr-TR", "w": ["Açık", "Parçalı bulutlu", "Bulutlu", "Sisli", "Yağmurlu", "Karlı", "Sağanak", "Kar sağanağı", "Gök gürültülü fırtına"], "wear": ["Kalın mont, bere ve eldiven", "Kışlık mont ve kazak", "İnce ceket veya kapüşonlu", "Uzun kollu üst", "Tişört ve ince giysiler", "Bol, açık renkli pamuklu giysi, bol su için", "Şemsiye alın", "Su geçirmez bot ve kalın çorap", "Rüzgârlık", "Güneş gözlüğü ve güneş kremi"], "comma": ", "}};
+X.tr={"alerts": "Uyarılar", "none": "Önemli uyarı yok.", "rain": "24 saatte yağmur olasılığı", "up": "Yarın daha sıcak:", "down": "Yarın daha soğuk:", "wind": "Dikkat: bugün kuvvetli rüzgâr", "details": "Günün ayrıntıları", "rise": "Gün doğumu", "set": "Gün batımı", "uv": "En yüksek UV", "hum": "Ortalama nem (24 sa)", "umb": "Şemsiye gerekli mi?", "yes": "Evet", "no": "Hayır", "snow": "Beklenen kar (7 gün)", "noSnow": "Kar beklenmiyor", "cm": "cm", "act": "Etkinlikler (yalnız havaya göre)", "walk": "Yürüyüş", "travel": "Seyahat", "good": "Uygun", "care": "Dikkatli olun", "bad": "Uygun değil", "cmp": "Başka şehirle karşılaştır", "cmpGo": "Karşılaştır", "temp": "Sıcaklık", "h": "Nem", "w": "Rüzgâr km/sa", "state": "Durum", "levels": ["Düşük", "Orta", "Yüksek", "Çok yüksek", "Aşırı"]};
+T.ru={...T.en,...{"ph": "Введите город", "city": "Название города", "go": "Найти", "me": "Моё местоположение", "loading": "Загрузка погоды…", "failW": "Не удалось загрузить погоду. Проверьте интернет.", "searching": "Поиск…", "none": "Город не найден. Проверьте написание.", "pick": "Выберите город:", "failS": "Поиск не удался. Проверьте интернет.", "noGeo": "Ваш браузер не определяет местоположение.", "locating": "Определяем местоположение…", "failG": "Не удалось определить местоположение. Найдите город по названию.", "feels": "Ощущается как", "hum": "Влажность", "wind": "Ветер", "kmh": "км/ч", "rain": "Дождь", "here": "Ваше местоположение", "amman": "Амман", "wearTitle": "Что надеть", "locale": "ru-RU", "w": ["Ясно", "Переменная облачность", "Облачно", "Туман", "Дождь", "Снег", "Ливень", "Снегопад", "Гроза"], "wear": ["Тёплое пальто, шапка и перчатки", "Зимняя куртка и свитер", "Лёгкая куртка или худи", "Кофта с длинным рукавом", "Футболка и лёгкая одежда", "Свободная светлая одежда из хлопка, пейте больше воды", "Возьмите зонт", "Непромокаемая обувь и тёплые носки", "Ветрозащитная куртка", "Солнцезащитные очки и крем"], "comma": ", "}};
+X.ru={"alerts": "Предупреждения", "none": "Важных предупреждений нет.", "rain": "Вероятность дождя за 24 ч", "up": "Завтра теплее на", "down": "Завтра холоднее на", "wind": "Внимание: сегодня сильные порывы ветра", "details": "Подробности за сегодня", "rise": "Восход", "set": "Закат", "uv": "Макс. УФ-индекс", "hum": "Средняя влажность (24 ч)", "umb": "Нужен зонт?", "yes": "Да", "no": "Нет", "snow": "Ожидаемый снег (7 дней)", "noSnow": "Снег не ожидается", "cm": "см", "act": "Занятия (только по погоде)", "walk": "Прогулка", "travel": "Поездка", "good": "Подходит", "care": "Будьте осторожны", "bad": "Не стоит", "cmp": "Сравнить с другим городом", "cmpGo": "Сравнить", "temp": "Температура", "h": "Влажность", "w": "Ветер км/ч", "state": "Погода", "levels": ["Низкий", "Умеренный", "Высокий", "Очень высокий", "Экстремальный"]};
+T.fa={...T.en,...{"ph": "نام شهر را بنویسید", "city": "نام شهر", "go": "جستجو", "me": "موقعیت من", "loading": "در حال دریافت آب‌وهوا…", "failW": "دریافت آب‌وهوا ناموفق بود. اینترنت را بررسی کنید.", "searching": "در حال جستجو…", "none": "شهری پیدا نشد. املای نام را بررسی کنید.", "pick": "یک شهر انتخاب کنید:", "failS": "جستجو ناموفق بود. اینترنت را بررسی کنید.", "noGeo": "مرورگر شما موقعیت‌یابی را پشتیبانی نمی‌کند.", "locating": "در حال یافتن موقعیت…", "failG": "موقعیت شما پیدا نشد. با نام شهر جستجو کنید.", "feels": "دمای محسوس", "hum": "رطوبت", "wind": "باد", "kmh": "کیلومتر/ساعت", "rain": "باران", "here": "موقعیت شما", "amman": "امان", "wearTitle": "چه بپوشیم", "locale": "fa-IR", "w": ["صاف", "نیمه‌ابری", "ابری", "مه", "باران", "برف", "رگبار", "رگبار برف", "رعدوبرق"], "wear": ["پالتوی ضخیم، کلاه و دستکش", "کاپشن زمستانی و بلوز گرم", "ژاکت سبک یا هودی", "لباس آستین‌بلند", "تی‌شرت و لباس سبک", "لباس نخی گشاد و روشن، آب زیاد بنوشید", "چتر همراه ببرید", "چکمه ضدآب و جوراب گرم", "لباس بادگیر", "عینک آفتابی و ضدآفتاب"], "comma": "، "}};
+X.fa={"alerts": "هشدارها", "none": "هشدار مهمی وجود ندارد.", "rain": "احتمال باران در ۲۴ ساعت", "up": "فردا گرم‌تر به اندازه", "down": "فردا سردتر به اندازه", "wind": "هشدار: امروز تندباد شدید", "details": "جزئیات امروز", "rise": "طلوع آفتاب", "set": "غروب آفتاب", "uv": "بیشترین شاخص فرابنفش", "hum": "میانگین رطوبت (۲۴ ساعت)", "umb": "چتر لازم است؟", "yes": "بله", "no": "خیر", "snow": "برف پیش‌بینی‌شده (۷ روز)", "noSnow": "برفی پیش‌بینی نشده", "cm": "سانتی‌متر", "act": "فعالیت‌ها (فقط بر اساس هوا)", "walk": "پیاده‌روی", "travel": "سفر", "good": "مناسب", "care": "احتیاط کنید", "bad": "مناسب نیست", "cmp": "مقایسه با شهر دیگر", "cmpGo": "مقایسه", "temp": "دما", "h": "رطوبت", "w": "باد کیلومتر/ساعت", "state": "وضعیت", "levels": ["کم", "متوسط", "زیاد", "خیلی زیاد", "شدید"]};
+if(!T[lang])lang='ar';
+const x=()=>X[lang];
+let cur=null;
+function extras(c,d,s){
+const t=x(), day=d.daily;
+const next=a=>a.slice(s,s+24);
+const rain=Math.max(0,...next(d.hourly.precipitation_probability).map(v=>v??0));
+const hs=next(d.hourly.relative_humidity_2m);
+const hum=Math.round(hs.reduce((a,b)=>a+b,0)/hs.length);
+const diff=Math.round(day.temperature_2m_max[1]-day.temperature_2m_max[0]);
+const gust=day.wind_gusts_10m_max[0], uv=day.uv_index_max[0];
+const snow=day.snowfall_sum.reduce((a,b)=>a+(b??0),0);
+const code=day.weather_code[0];
+const alerts=[];
+if(rain>=50)alerts.push(`🌧️ ${t.rain}: ${rain}%`);
+if(diff>=5)alerts.push(`🔺 ${t.up} ${diff}°`);
+if(diff<=-5)alerts.push(`🔻 ${t.down} ${-diff}°`);
+if(gust>=50)alerts.push(`💨 ${t.wind} (${Math.round(gust)})`);
+const u=Math.round(uv??0), level=t.levels[u<3?0:u<6?1:u<8?2:u<11?3:4];
+const f=c.apparent_temperature;
+const storm=c.weather_code>=95||code>=95;
+const walk=storm||f>=38||f<=0||gust>=60?t.bad:rain>=40||f>30||f<10||gust>=40||u>=8?t.care:t.good;
+const travel=storm||gust>=70||day.snowfall_sum[0]>=5?t.bad:rain>=60||gust>=50||day.snowfall_sum[0]>0||c.weather_code===45||c.weather_code===48?t.care:t.good;
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+return `<section><h2>${t.alerts}</h2>${alerts.length?alerts.map(a=>`<p>${a}</p>`).join(''):`<p>${t.none}</p>`}</section>
+<section><h2>${t.details}</h2>${row('🌅 '+t.rise,day.sunrise[0].slice(11,16))}${row('🌇 '+t.set,day.sunset[0].slice(11,16))}${row(t.uv,uv==null?'–':u+' '+level)}${row(t.hum,hum+'%')}${row('☂️ '+t.umb,rain>=40?t.yes:t.no)}${row('❄️ '+t.snow,snow>0?snow.toFixed(1)+' '+t.cm:t.noSnow)}</section>
+<section><h2>${t.act}</h2>${row('🚶 '+t.walk,walk)}${row('✈️ '+t.travel,travel)}</section>`;
+}
+$('cmp').onsubmit=async e=>{
+e.preventDefault();
+const box=$('cmpOut');
+if(!cur){box.textContent=tr().loading;return;}
+box.textContent=tr().searching;
+try{
+const g=await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent($('q2').value.trim())}&count=1&language=${lang}`);
+if(!g.results){box.textContent=tr().none;return;}
+const p=g.results[0];
+const b=(await get(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code`)).current;
+const t=x();
+const row=(n,f)=>`<tr><th>${n}</th><td>${f(cur)}</td><td>${f(b)}</td></tr>`;
+box.innerHTML=`<table><tr><th></th><th id="n1"></th><th id="n2"></th></tr>${row(t.temp,v=>Math.round(v.temperature_2m)+'°')}${row(t.state,v=>info(v.weather_code).join(' '))}${row(t.h,v=>v.relative_humidity_2m+'%')}${row(t.w,v=>Math.round(v.wind_speed_10m))}</table>`;
+$('n1').textContent=$('out').querySelector('h1')?.textContent??'';
+$('n2').textContent=[p.name,p.country].filter(Boolean).join(tr().comma);
+}catch(err){box.textContent=tr().failW;}
+};
+function outfit(c,daily){
+const t=c.apparent_temperature, w=tr().wear;
+const list=[w[t<5?0:t<12?1:t<18?2:t<25?3:t<32?4:5]];
+const wet=(c.weather_code>=51&&c.weather_code<=67)||(c.weather_code>=80&&c.weather_code<=82)||c.weather_code>=95;
+if(wet||daily.precipitation_probability_max[0]>=50)list.push(w[6]);
+if((c.weather_code>=71&&c.weather_code<=77)||c.weather_code===85||c.weather_code===86)list.push(w[7]);
+if(c.wind_speed_10m>=30)list.push(w[8]);
+if(c.is_day&&c.weather_code<=2&&t>=20)list.push(w[9]);
+return list;
+}
+async function get(url){
+const r=await fetch(url);
+if(!r.ok)throw new Error(r.status);
+return r.json();
+}
+async function show(lat,lon,name,key){
+last={lat,lon,name,key};
+const id=++latest;
+cur=null;
+$('cmpOut').textContent='';
+say('loading');
+$('results').textContent='';
+try{
+const d=await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,relative_humidity_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max,snowfall_sum,wind_gusts_10m_max&timezone=auto&forecast_days=7`);
+if(id!==latest)return;
+cur=d.current;
+const c=d.current,[icon,text]=info(c.weather_code);
+const sky=!c.is_day?['#050a18','#1b2550']:c.weather_code>2?['#1d2637','#3a465c']:['#0f3560','#24618c'];
+const h=d.hourly;
+let s=h.time.findIndex(t=>t.slice(0,13)===c.time.slice(0,13));
+s=Math.max(s,0);
+const hours=h.time.slice(s,s+24).map((t,i)=>`<div>${t.slice(11,16)}<br>${info(h.weather_code[s+i])[0]}<br>${Math.round(h.temperature_2m[s+i])}°</div>`).join('');
+const low=Math.min(...d.daily.temperature_2m_min), high=Math.max(...d.daily.temperature_2m_max), span=high-low||1;
+const days=d.daily.time.map((t,i)=>{
+const day=new Date(t+'T12:00').toLocaleDateString(tr().locale,{weekday:'long'});
+const mn=d.daily.temperature_2m_min[i], mx=d.daily.temperature_2m_max[i];
+return `<div class="day"><span>${day}</span><small>${info(d.daily.weather_code[i])[0]} ${d.daily.precipitation_probability_max[i]??'–'}%</small><small>${Math.round(mn)}°</small><span class="bar"><i style="left:${(mn-low)/span*92}%;width:${(mx-mn)/span*92}%"></i></span><b>${Math.round(mx)}°</b></div>`;
+}).join('');
+$('out').innerHTML=`<div class="now ${!c.is_day?'night':c.weather_code>2?'cloudy':''}" style="--sky1:${sky[0]};--sky2:${sky[1]}"><div class="orb" aria-hidden="true"></div><h1></h1><div class="temp">${Math.round(c.temperature_2m)}°</div>
+<p>${icon} ${text}${tr().comma}${tr().feels} ${Math.round(c.apparent_temperature)}°</p>
+<p>${tr().hum} ${c.relative_humidity_2m}%${tr().comma}${tr().wind} ${Math.round(c.wind_speed_10m)} ${tr().kmh}</p></div>
+<section><h2>${tr().wearTitle}</h2><ul class="wear">${outfit(c,d.daily).map(x=>`<li>${x}</li>`).join('')}</ul></section>
+${extras(c,d,s)}
+<section class="hours">${hours}</section><section title="${tr().rain}">${days}</section>`;
+$('out').querySelector('h1').textContent=key?tr()[key]:name;
+say('');
+}catch(e){if(id===latest)say('failW');}
+}
+$('f').onsubmit=async e=>{
+e.preventDefault();
+const id=++latest;
+say('searching');
+$('results').textContent='';
+try{
+const d=await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent($('q').value.trim())}&count=5&language=${lang}`);
+if(id!==latest)return;
+if(!d.results){say('none');return;}
+say('pick');
+d.results.forEach(p=>{
+const b=document.createElement('button');
+b.textContent=[p.name,p.admin1,p.country].filter(Boolean).join(tr().comma);
+b.onclick=()=>show(p.latitude,p.longitude,p.name);
+$('results').append(b);
+});
+}catch(err){if(id===latest)say('failS');}
+};
+$('me').onclick=()=>{
+if(!navigator.geolocation){say('noGeo');return;}
+say('locating');
+navigator.geolocation.getCurrentPosition(
+p=>show(p.coords.latitude,p.coords.longitude,'','here'),
+()=>say('failG'));
+};
+function applyLang(){
+document.documentElement.lang=lang;
+document.documentElement.dir=['ar','fa'].includes(lang)?'rtl':'ltr';
+document.title=tr().title;
+$('q').placeholder=tr().ph;
+$('q').setAttribute('aria-label',tr().city);
+$('go').textContent=tr().go;
+$('me').textContent=tr().me;
+$('lang').value=lang;
+$('rights').textContent=`© ${new Date().getFullYear()} ${OWNER} ${{ar:'جميع الحقوق محفوظة',en:'All rights reserved',fr:'Tous droits réservés',es:'Todos los derechos reservados',de:'Alle Rechte vorbehalten',tr:'Tüm hakları saklıdır',ru:'Все права защищены',fa:'کلیه حقوق محفوظ است'}[lang]}`;
+say(msgKey);
+$('cmpTitle').textContent=x().cmp;
+$('cmpGo').textContent=x().cmpGo;
+$('q2').placeholder=tr().ph;
+$('q2').setAttribute('aria-label',tr().city);
+$('cmpOut').textContent='';
+}
+$('lang').onchange=()=>{
+lang=$('lang').value;
+try{localStorage.setItem('lang',lang);}catch(e){}
+$('results').textContent='';
+$('out').textContent='';
+applyLang();
+show(last.lat,last.lon,last.name,last.key);
+};
+applyLang();
+show(last.lat,last.lon,last.name,last.key);
+</script>
+</body>
+</html>
