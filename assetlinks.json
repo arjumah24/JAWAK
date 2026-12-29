@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.arjumah24.twa",
+        "sha256_cert_fingerprints": ["08:57:FC:51:94:04:73:13:F0:49:45:CF:E0:6D:27:AC:60:9F:F8:3A:43:BA:EB:1F:E1:38:A6:2B:14:41:D9:8A"]
+      }
+    }]
